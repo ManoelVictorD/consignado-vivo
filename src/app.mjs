@@ -1,0 +1,262 @@
+// app.mjs — interface do Consignado Vivo. Sem HTML injetado: todo texto
+// entra por textContent e todo nó é criado com createElement, então
+// dado importado nunca vira marcação executável.
+import {
+  cenarios, formatarBRL, formatarPct, fracaoTermometro, gerarCsvSimulacao,
+  gerarResumoTexto, simularPortabilidade, taxaAnualEfetiva, validarSimulacao,
+} from "./analytics.mjs";
+import { AVISO, FONTE_MTE, KPIS, PADRAO, TAXAS } from "./data.mjs";
+import { parseCsvContratos } from "./pipeline.mjs";
+
+// Frame-buster (Pages não permite header frame-ancestors; A39/A7).
+if (window.top !== window.self) {
+  try { window.top.location = window.self.location; } catch { /* cross-origin: segue */ }
+}
+
+const $ = (id) => document.getElementById(id);
+function el(tag, classe, texto) {
+  const no = document.createElement(tag);
+  if (classe) no.className = classe;
+  if (texto !== undefined) no.textContent = texto;
+  return no;
+}
+
+// --- KPIs oficiais -------------------------------------------------------
+const kpis = $("kpis");
+for (const k of KPIS) {
+  const card = el("article", "kpi");
+  card.append(
+    el("div", "kpi-valor", k.valor),
+    el("div", "kpi-rotulo", k.rotulo),
+    el("p", "kpi-detalhe", k.detalhe),
+    el("p", "kpi-fonte", `Fonte: ${k.fonte} · ${k.dataFonte}`),
+  );
+  kpis.append(card);
+}
+$("hero-fonte").textContent =
+  `Fonte dos números do programa: ${FONTE_MTE.nome}, ${FONTE_MTE.data} (período: ${FONTE_MTE.periodo}).`;
+
+// --- Termômetro de taxa ---------------------------------------------------
+const teto = Math.max(...TAXAS.map((t) => t.taxaMes)) * 1.15;
+const termometro = $("termometro");
+for (const t of TAXAS) {
+  const linha = el("div", "termo");
+  linha.dataset.id = t.id;
+  const texto = el("div");
+  texto.append(el("div", "termo-tipo", t.tipo), el("p", "termo-leitura", t.leitura));
+  const trilho = el("div", "termo-trilho");
+  trilho.setAttribute("role", "img");
+  trilho.setAttribute("aria-label", `${t.tipo}: ${formatarPct(t.taxaMes)} ao mês`);
+  const barra = el("div", "termo-barra");
+  barra.style.width = `${(fracaoTermometro(t.taxaMes, teto) * 100).toFixed(1)}%`;
+  trilho.append(barra);
+  const valor = el("div", "termo-valor", formatarPct(t.taxaMes));
+  valor.append(el("small", null, `ao mês · fonte MTE ${t.dataFonte}`));
+  linha.append(texto, trilho, valor);
+  termometro.append(linha);
+}
+
+// --- Simulador -------------------------------------------------------------
+const campos = {
+  saldo: $("in-saldo"), meses: $("in-meses"),
+  taxaAtual: $("in-taxa-atual"), taxaNova: $("in-taxa-nova"),
+};
+campos.saldo.value = PADRAO.saldo;
+campos.meses.value = PADRAO.meses;
+campos.taxaAtual.value = PADRAO.taxaAtual;
+campos.taxaNova.value = PADRAO.taxaNova;
+$("aviso").textContent = AVISO;
+
+let simulacaoAtual = null;
+
+function lerEntrada() {
+  return {
+    saldo: Number(campos.saldo.value),
+    meses: Number(campos.meses.value),
+    taxaAtual: Number(campos.taxaAtual.value),
+    taxaNova: Number(campos.taxaNova.value),
+  };
+}
+
+function renderizarSimulacao() {
+  const entrada = lerEntrada();
+  const erro = $("sim-erro");
+  const caixa = $("sim-resultado");
+  const erros = validarSimulacao(entrada);
+  caixa.replaceChildren();
+  if (erros.length) {
+    simulacaoAtual = null;
+    erro.textContent = erros.join(" ");
+    erro.hidden = false;
+    renderizarCenarios(null);
+    return;
+  }
+  erro.hidden = true;
+  const sim = simularPortabilidade(entrada);
+  simulacaoAtual = sim;
+
+  const faixa = el("div", "economia");
+  if (sim.valeAPena) {
+    faixa.append(
+      el("span", "rotulo", "Você economizaria"),
+      el("span", "grande", formatarBRL(sim.economiaTotal)),
+      el("span", "rotulo", `no total (${formatarBRL(sim.economiaMensal)} por mês)`),
+    );
+  } else if (sim.economiaTotal === 0) {
+    faixa.append(el("span", "rotulo", "Taxas iguais: a troca não muda a parcela."));
+  } else {
+    faixa.append(
+      el("span", "rotulo", "Atenção: nessa taxa nova você pagaria"),
+      el("span", "grande", formatarBRL(-sim.economiaTotal)),
+      el("span", "rotulo", "a mais no total. Não vale trocar."),
+    );
+  }
+  caixa.append(faixa);
+
+  const parcelas = el("div", "parcelas");
+  for (const [titulo, taxa, parcela, juros, total] of [
+    ["Ficando na taxa atual", sim.taxaAtual, sim.parcelaAtual, sim.jurosAtual, sim.totalAtual],
+    ["Portando para a taxa nova", sim.taxaNova, sim.parcelaNova, sim.jurosNovo, sim.totalNovo],
+  ]) {
+    const card = el("article", "parcela");
+    card.append(
+      el("p", null, `${titulo} (${formatarPct(taxa)} a.m. · ${formatarPct(taxaAnualEfetiva(taxa))} a.a. efetiva)`),
+      el("div", "valor", `${formatarBRL(parcela)}/mês`),
+      el("p", null, `Juros no período: ${formatarBRL(juros)}`),
+      el("p", null, `Total pago em ${sim.meses} meses: ${formatarBRL(total)}`),
+    );
+    parcelas.append(card);
+  }
+  caixa.append(parcelas);
+  renderizarCenarios(sim);
+}
+
+function renderizarCenarios(sim) {
+  const corpo = $("tabela-cenarios").querySelector("tbody");
+  corpo.replaceChildren();
+  if (!sim) {
+    const tr = el("tr");
+    const td = el("td", "vazio", "Corrija os valores do simulador para ver os cenários.");
+    td.colSpan = 6;
+    tr.append(td);
+    corpo.append(tr);
+    return;
+  }
+  for (const c of cenarios(sim.saldo, sim.meses, TAXAS)) {
+    const tr = el("tr");
+    for (const texto of [
+      c.tipo, formatarPct(c.taxaMes), formatarPct(taxaAnualEfetiva(c.taxaMes)),
+      formatarBRL(c.parcela), formatarBRL(c.juros), formatarBRL(c.total),
+    ]) tr.append(el("td", null, texto));
+    corpo.append(tr);
+  }
+}
+
+for (const campo of Object.values(campos)) campo.addEventListener("input", renderizarSimulacao);
+document.querySelectorAll(".preset").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    campos.taxaNova.value = botao.dataset.taxa;
+    renderizarSimulacao();
+  });
+});
+$("form-sim").addEventListener("submit", (evento) => evento.preventDefault());
+renderizarSimulacao();
+
+// --- Exportações ------------------------------------------------------------
+$("btn-copiar").addEventListener("click", async () => {
+  const status = $("acao-status");
+  if (!simulacaoAtual) { status.textContent = "Corrija a simulação antes de copiar."; return; }
+  try {
+    await navigator.clipboard.writeText(gerarResumoTexto(simulacaoAtual, AVISO));
+    status.textContent = "Resumo copiado.";
+  } catch {
+    status.textContent = "Não foi possível copiar neste navegador.";
+  }
+});
+$("btn-csv").addEventListener("click", () => {
+  const status = $("acao-status");
+  if (!simulacaoAtual) { status.textContent = "Corrija a simulação antes de baixar."; return; }
+  const blob = new Blob([gerarCsvSimulacao(simulacaoAtual)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a");
+  a.href = url;
+  a.download = "consignado-vivo-simulacao.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+  status.textContent = "CSV baixado.";
+});
+
+// --- Contratos via CSV -------------------------------------------------------
+function analisarContratos(texto) {
+  const status = $("csv-status");
+  const corpo = $("tabela-contratos").querySelector("tbody");
+  const { contratos, rejeitadas, erro } = parseCsvContratos(texto);
+  corpo.replaceChildren();
+  if (erro) {
+    status.textContent = `Importação recusada: ${erro}.`;
+    const tr = el("tr");
+    const td = el("td", "vazio", "Nenhum contrato analisado.");
+    td.colSpan = 7;
+    tr.append(td);
+    corpo.append(tr);
+    return;
+  }
+  const taxaNova = Number(campos.taxaNova.value);
+  let economiaGeral = 0;
+  for (const c of contratos) {
+    const sim = simularPortabilidade({ ...c, taxaNova });
+    economiaGeral += sim.economiaTotal;
+    const tr = el("tr");
+    for (const textoCelula of [
+      c.apelido, formatarBRL(c.saldo), String(c.meses), formatarPct(c.taxaAtual),
+      formatarBRL(sim.parcelaAtual), formatarBRL(sim.parcelaNova), formatarBRL(sim.economiaTotal),
+    ]) tr.append(el("td", null, textoCelula));
+    corpo.append(tr);
+  }
+  if (!contratos.length) {
+    const tr = el("tr");
+    const td = el("td", "vazio", "Nenhum contrato válido no CSV.");
+    td.colSpan = 7;
+    tr.append(td);
+    corpo.append(tr);
+  }
+  const rejeitadasTxt = rejeitadas.length
+    ? ` ${rejeitadas.length} linha(s) rejeitada(s): ${rejeitadas.map((r) => `linha ${r.numero} (${r.motivo})`).join("; ")}.`
+    : "";
+  status.textContent = contratos.length
+    ? `${contratos.length} contrato(s) analisado(s) na taxa nova de ${formatarPct(taxaNova)} a.m.; economia total ${formatarBRL(economiaGeral)}.${rejeitadasTxt}`
+    : `Nenhum contrato válido.${rejeitadasTxt}`;
+}
+$("btn-importar").addEventListener("click", () => analisarContratos($("csv-texto").value));
+$("csv-arquivo").addEventListener("change", async (evento) => {
+  const arquivo = evento.target.files?.[0];
+  if (!arquivo) return;
+  if (arquivo.size > 1_000_000) {
+    $("csv-status").textContent = "Importação recusada: arquivo acima do teto de 1 MB.";
+    return;
+  }
+  analisarContratos(await arquivo.text());
+});
+
+// --- Checklist e fontes -------------------------------------------------------
+const ITENS_CHECKLIST = [
+  "Peça o saldo devedor atualizado e o CET (Custo Efetivo Total) por escrito nas duas instituições.",
+  "Compare a taxa nova com as médias oficiais: portabilidade 2,74% a.m. e com garantia 1,93% a.m. (MTE, 01/12/2026).",
+  "Confira se o prazo novo não alonga a dívida: parcela menor com prazo maior pode sair mais caro no total.",
+  "Verifique se há seguro, tarifa ou produto embutido na proposta nova.",
+  "Confirme o desconto em folha (limite de 35% da remuneração disponível) e guarde o comprovante de quitação do contrato antigo.",
+  "Desconfie de proposta por WhatsApp pedindo pagamento antecipado: portabilidade não cobra taxa do trabalhador para acontecer.",
+];
+const lista = $("checklist");
+for (const item of ITENS_CHECKLIST) {
+  const li = el("li");
+  const rotulo = el("label");
+  const caixa = el("input");
+  caixa.type = "checkbox";
+  rotulo.append(caixa, el("span", null, item));
+  li.append(rotulo);
+  lista.append(li);
+}
+$("fontes").textContent =
+  `Fontes: ${FONTE_MTE.nome}, ${FONTE_MTE.data}; inadimplência do consignado privado de outubro/2026. ` +
+  "Dados revisados em 17/12/2026; recorte regional omitido por não constar no balanço citado. " + AVISO;

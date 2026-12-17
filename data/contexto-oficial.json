@@ -1,0 +1,75 @@
+{
+  "frescor": {
+    "coletadoEm": "2026-12-17",
+    "validadeDias": 120,
+    "revisarAte": "2027-04-16"
+  },
+  "kpis": [
+    {
+      "id": "volume-total",
+      "rotulo": "Emprestado desde março/2025",
+      "valor": "mais de R$ 200 bilhões",
+      "detalhe": "Volume acumulado do Crédito do Trabalhador desde o início do programa.",
+      "fonte": "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
+      "dataFonte": "01/12/2026"
+    },
+    {
+      "id": "trabalhadores-total",
+      "rotulo": "Trabalhadores atendidos",
+      "valor": "16,2 milhões",
+      "detalhe": "Trabalhadores com pelo menos um contrato desde março/2025.",
+      "fonte": "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
+      "dataFonte": "01/12/2026"
+    },
+    {
+      "id": "contratos-total",
+      "rotulo": "Contratos firmados",
+      "valor": "62,1 milhões",
+      "detalhe": "Contratos assinados desde março/2025, incluindo já quitados.",
+      "fonte": "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
+      "dataFonte": "01/12/2026"
+    },
+    {
+      "id": "carteira-ativa",
+      "rotulo": "Carteira ativa hoje",
+      "valor": "R$ 135,1 bilhões",
+      "detalhe": "Saldo em aberto: 10,1 milhões de trabalhadores e 26,8 milhões de contratos ativos.",
+      "fonte": "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
+      "dataFonte": "01/12/2026"
+    },
+    {
+      "id": "inadimplencia",
+      "rotulo": "Inadimplência do consignado privado",
+      "valor": "10,80%",
+      "detalhe": "Parcela em atraso em outubro/2026 — parte relevante entre quem continua empregado, sinal de falha de desconto/repasse na folha.",
+      "fonte": "Consignado privado (dado de outubro/2026 registrado na análise de mercado de 15/12/2026)",
+      "dataFonte": "outubro/2026"
+    }
+  ],
+  "taxas": [
+    {
+      "id": "media",
+      "tipo": "Taxa média dos contratos ativos",
+      "taxaMes": 3.48,
+      "leitura": "O que o trabalhador paga, em média, no contrato que já tem.",
+      "fonte": "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
+      "dataFonte": "01/12/2026"
+    },
+    {
+      "id": "portabilidade",
+      "tipo": "Portabilidade (trocar de banco)",
+      "taxaMes": 2.74,
+      "leitura": "Taxa média de quem levou o contrato para outra instituição.",
+      "fonte": "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
+      "dataFonte": "01/12/2026"
+    },
+    {
+      "id": "garantia",
+      "tipo": "Operação com garantia",
+      "taxaMes": 1.93,
+      "leitura": "Taxa média quando há garantia vinculada à operação.",
+      "fonte": "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
+      "dataFonte": "01/12/2026"
+    }
+  ]
+}

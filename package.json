@@ -1,0 +1,27 @@
+{
+  "description": "Painel imersivo do Crédito do Trabalhador (consignado CLT) com dados do MTE de 01/12/2026: mais de R$ 200 bilhões desde março/2025, 16,2 milhões de trabalhadores, taxa média de 3,48% ao mês, portabilidade a 2,74% e operação com garantia a 1,93%. Termômetro de taxa e simulador de portabilidade pela tabela Price, com fonte e data em cada número. Site estático, zero dependência de runtime.",
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "axe-core": "4.10.3",
+    "playwright-core": "^1.55.0"
+  },
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "name": "consignado-vivo",
+  "private": true,
+  "scripts": {
+    "axe-check": "node scripts/axe-check.mjs",
+    "console-check": "node scripts/console-check.mjs",
+    "export-data": "node scripts/export-data.mjs",
+    "ingest": "node scripts/ingest.mjs",
+    "perf-budget": "node scripts/perf-budget.mjs",
+    "serve": "node scripts/serve.mjs 4173",
+    "test": "node --test tests/*.test.js",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include='src/analytics.mjs' --test-coverage-include='src/pipeline.mjs' --test-coverage-include='src/data.mjs' --test-coverage-lines=100 --test-coverage-branches=94 --test-coverage-functions=100 --test tests/*.test.js",
+    "test:mutation": "stryker run",
+    "visual-check": "node scripts/visual-check.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

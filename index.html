@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consignado Vivo — Crédito do Trabalhador em números e simulador de portabilidade</title>
+<meta name="description" content="Painel do Crédito do Trabalhador (consignado CLT) com dados do MTE de 01/12/2026: mais de R$ 200 bilhões, taxa média de 3,48% ao mês, portabilidade a 2,74% e simulador de economia pela tabela Price.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304303c'/%3E%3Crect x='6' y='19' width='20' height='5' rx='2.5' fill='%23ff6b4a'/%3E%3Crect x='6' y='11' width='13' height='5' rx='2.5' fill='%23f7f3ec'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="pular" href="#simulador">Pular para o simulador</a>
+
+<header class="hero">
+  <p class="hero-selo">Crédito do Trabalhador · consignado CLT</p>
+  <h1>Consignado <span class="coral">Vivo</span></h1>
+  <p class="hero-sub">O programa passou de <strong>R$ 200 bilhões</strong> — e a taxa média de quem já tem contrato
+  (<strong>3,48% ao mês</strong>) é bem maior que a de quem troca de banco (<strong>2,74%</strong>).
+  Aqui você vê os números oficiais e calcula, com a conta aberta, quanto a portabilidade economizaria no seu contrato.</p>
+  <div id="kpis" class="kpis" aria-label="Números oficiais do programa"></div>
+  <p class="hero-fonte" id="hero-fonte"></p>
+</header>
+
+<main>
+  <section class="secao" aria-labelledby="titulo-termometro">
+    <h2 id="titulo-termometro">Termômetro de taxa: quanto custa cada caminho</h2>
+    <p class="secao-intro">Taxas médias por tipo de operação. A barra mostra o tamanho da taxa;
+    o valor fica fora da barra, sem corte nem sobreposição. Recorte por região não é exibido:
+    o balanço oficial citado não traz essa quebra, e estimar seria inventar número.</p>
+    <div id="termometro" class="termometro"></div>
+  </section>
+
+  <section class="secao simulador" id="simulador" aria-labelledby="titulo-simulador">
+    <h2 id="titulo-simulador">Simulador de portabilidade</h2>
+    <p class="secao-intro">Informe o saldo devedor, os meses que faltam e as taxas. O cálculo usa a
+    <strong>tabela Price</strong> (parcela fixa) e mostra a economia mês a mês e no total.</p>
+    <form id="form-sim" novalidate>
+      <div class="campos">
+        <label>Saldo devedor (R$)
+          <input id="in-saldo" name="saldo" type="number" min="100" max="1000000" step="50" inputmode="decimal" required>
+        </label>
+        <label>Meses que faltam
+          <input id="in-meses" name="meses" type="number" min="1" max="96" step="1" inputmode="numeric" required>
+        </label>
+        <label>Taxa atual (% ao mês)
+          <input id="in-taxa-atual" name="taxaAtual" type="number" min="0" max="20" step="0.01" inputmode="decimal" required>
+        </label>
+        <label>Taxa nova (% ao mês)
+          <input id="in-taxa-nova" name="taxaNova" type="number" min="0" max="20" step="0.01" inputmode="decimal" required>
+        </label>
+      </div>
+      <div class="presets" role="group" aria-label="Usar taxas médias oficiais">
+        <span>Taxa nova pelas médias oficiais:</span>
+        <button type="button" class="preset" data-taxa="2.74">Portabilidade 2,74%</button>
+        <button type="button" class="preset" data-taxa="1.93">Com garantia 1,93%</button>
+        <button type="button" class="preset" data-taxa="3.48">Média atual 3,48%</button>
+      </div>
+      <p id="sim-erro" class="erro" role="alert" hidden></p>
+    </form>
+    <div id="sim-resultado" class="sim-resultado" aria-live="polite"></div>
+    <div class="acoes">
+      <button type="button" id="btn-copiar">Copiar resumo</button>
+      <button type="button" id="btn-csv">Baixar CSV da simulação</button>
+      <span id="acao-status" class="acao-status" aria-live="polite"></span>
+    </div>
+    <p class="aviso" id="aviso"></p>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-cenarios">
+    <h2 id="titulo-cenarios">O mesmo contrato nas três taxas médias</h2>
+    <p class="secao-intro">Usa o saldo e o prazo do simulador acima, nas taxas médias oficiais do MTE.</p>
+    <div class="tabela-rolavel">
+      <table id="tabela-cenarios">
+        <thead><tr>
+          <th scope="col">Cenário</th><th scope="col">Taxa (% a.m.)</th><th scope="col">Taxa efetiva (% a.a.)</th>
+          <th scope="col">Parcela</th><th scope="col">Juros no período</th><th scope="col">Total pago</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-contratos">
+    <h2 id="titulo-contratos">Seus contratos de uma vez (CSV local)</h2>
+    <p class="secao-intro">Cole ou importe um CSV <code>apelido;saldo;meses;taxa_atual</code> e veja a economia
+    de cada contrato na taxa nova do simulador. O arquivo é lido só no seu navegador — nada é enviado.</p>
+    <label class="rotulo-bloco" for="csv-texto">Contratos em CSV</label>
+    <textarea id="csv-texto" rows="5" spellcheck="false" placeholder="apelido;saldo;meses;taxa_atual&#10;Banco A;10000;24;3,48"></textarea>
+    <div class="acoes">
+      <button type="button" id="btn-importar">Analisar contratos</button>
+      <label class="botao-arquivo">Importar arquivo CSV
+        <input id="csv-arquivo" type="file" accept=".csv,text/csv" hidden>
+      </label>
+      <span id="csv-status" class="acao-status" aria-live="polite"></span>
+    </div>
+    <div class="tabela-rolavel">
+      <table id="tabela-contratos">
+        <thead><tr>
+          <th scope="col">Contrato</th><th scope="col">Saldo</th><th scope="col">Meses</th>
+          <th scope="col">Taxa atual</th><th scope="col">Parcela atual</th><th scope="col">Parcela na taxa nova</th>
+          <th scope="col">Economia total</th>
+        </tr></thead>
+        <tbody><tr><td colspan="7" class="vazio">Nenhum contrato analisado ainda.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-checklist">
+    <h2 id="titulo-checklist">Antes de portar: confira</h2>
+    <ul id="checklist" class="checklist"></ul>
+  </section>
+</main>
+
+<footer>
+  <p id="fontes"></p>
+  <p>Consignado Vivo — painel aberto e gratuito. Código e dados em
+  <a href="https://github.com/ManoelVictorD/consignado-vivo">github.com/ManoelVictorD/consignado-vivo</a>.</p>
+</footer>
+
+<script type="module" src="src/app.mjs"></script>
+</body>
+</html>

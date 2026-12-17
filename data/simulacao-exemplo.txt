@@ -1,0 +1,6 @@
+CONSIGNADO VIVO — simulação de portabilidade (tabela Price)
+Saldo devedor: R$ 10.000,00 em 24 meses
+Taxa atual 3,48% a.m.: parcela R$ 621,42, juros R$ 4.914,10
+Taxa nova 2,74% a.m.: parcela R$ 574,06, juros R$ 3.777,43
+Economia: R$ 47,36 por mês, R$ 1.136,67 no total
+Simulação educativa: não é proposta de crédito, não garante aprovação nem taxa. A taxa real depende da instituição, do seu vínculo e da análise de crédito. Confira o Custo Efetivo Total (CET) antes de assinar qualquer portabilidade.

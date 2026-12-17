@@ -1,0 +1,5 @@
+{
+  "paths": ["index.html", "styles.css", "src"],
+  "maxBytes": 44000,
+  "nota": "medido no nascimento 17/12/2026: 38608 bytes; budget = medido +14% (ratchet, só desce com prova)"
+}
