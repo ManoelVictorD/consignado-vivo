@@ -39,7 +39,7 @@ node scripts/ingest.mjs data/modelo-contratos.csv
 
 ## Estrutura
 
-- `src/data.mjs` — dados oficiais com fonte/data e validade (frescor).
+- `src/data.mjs` — dados com fonte/data e validade (frescor de 45 dias, revisar até 31/01/2027): balanço do MTE de 01/12/2026 com URL primária oficial (gov.br); inadimplência de outubro/2026 declarada como registro secundário, sem divulgação primária localizada nesta curadoria.
 - `src/analytics.mjs` — matemática Price, cenários, validações, exportações.
 - `src/pipeline.mjs` — ingestão defensiva de CSV de contratos.
 - `src/app.mjs` — interface (DOM via `textContent`, zero `innerHTML`).

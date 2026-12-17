@@ -6,7 +6,7 @@ import {
   gerarResumoTexto, simularPortabilidade, taxaAnualEfetiva, validarSimulacao,
 } from "./analytics.mjs";
 import { AVISO, FONTE_MTE, KPIS, PADRAO, TAXAS } from "./data.mjs";
-import { parseCsvContratos } from "./pipeline.mjs";
+import { analisarContratosCsv } from "./pipeline.mjs";
 import { montarCarregando, linhaVazia } from "./estados.mjs";
 
 // Frame-buster (Pages não permite header frame-ancestors; A39/A7).
@@ -189,19 +189,18 @@ $("btn-csv").addEventListener("click", () => {
 function analisarContratos(texto) {
   const status = $("csv-status");
   const corpo = $("tabela-contratos").querySelector("tbody");
-  const { contratos, rejeitadas, erro } = parseCsvContratos(texto);
+  const taxaNova = Number(campos.taxaNova.value);
+  // Taxa nova inválida e linha inválida são erro tratado, nunca exceção
+  // quebrando a importação (auditoria 17/12, 2.1).
+  const { linhas, rejeitadas, erro, economiaTotal } = analisarContratosCsv(texto, taxaNova);
   corpo.replaceChildren();
   if (erro) {
     status.textContent = `Importação recusada: ${erro}.`;
     corpo.append(linhaVazia(document, 7, "Nenhum contrato analisado.",
-      "Confira o CSV e tente de novo."));
+      "Confira o CSV e a taxa nova do simulador e tente de novo."));
     return;
   }
-  const taxaNova = Number(campos.taxaNova.value);
-  let economiaGeral = 0;
-  for (const c of contratos) {
-    const sim = simularPortabilidade({ ...c, taxaNova });
-    economiaGeral += sim.economiaTotal;
+  for (const { contrato: c, sim } of linhas) {
     const tr = el("tr");
     for (const textoCelula of [
       c.apelido, formatarBRL(c.saldo), String(c.meses), formatarPct(c.taxaAtual),
@@ -209,15 +208,15 @@ function analisarContratos(texto) {
     ]) tr.append(el("td", null, textoCelula));
     corpo.append(tr);
   }
-  if (!contratos.length) {
+  if (!linhas.length) {
     corpo.append(linhaVazia(document, 7, "Nenhum contrato válido no CSV.",
       "Confira o cabeçalho apelido;saldo;meses;taxa_atual e tente de novo."));
   }
   const rejeitadasTxt = rejeitadas.length
     ? ` ${rejeitadas.length} linha(s) rejeitada(s): ${rejeitadas.map((r) => `linha ${r.numero} (${r.motivo})`).join("; ")}.`
     : "";
-  status.textContent = contratos.length
-    ? `${contratos.length} contrato(s) analisado(s) na taxa nova de ${formatarPct(taxaNova)} a.m.; economia total ${formatarBRL(economiaGeral)}.${rejeitadasTxt}`
+  status.textContent = linhas.length
+    ? `${linhas.length} contrato(s) analisado(s) na taxa nova de ${formatarPct(taxaNova)} a.m.; economia total ${formatarBRL(economiaTotal)}.${rejeitadasTxt}`
     : `Nenhum contrato válido.${rejeitadasTxt}`;
 }
 $("btn-importar").addEventListener("click", () => analisarContratos($("csv-texto").value));
@@ -236,18 +235,27 @@ $("csv-arquivo").addEventListener("change", async (evento) => {
   tr.append(td);
   corpo.replaceChildren(tr);
   $("tabela-contratos").setAttribute("aria-busy", "true");
-  const texto = await arquivo.text();
-  $("tabela-contratos").setAttribute("aria-busy", "false");
-  analisarContratos(texto);
+  try {
+    const texto = await arquivo.text();
+    analisarContratos(texto);
+  } catch {
+    $("csv-status").textContent = "Não foi possível ler o arquivo. Confira o CSV e tente de novo.";
+  } finally {
+    $("tabela-contratos").setAttribute("aria-busy", "false");
+  }
 });
 
 // --- Checklist e fontes -------------------------------------------------------
+// Checklist derivado da fonte única (TAXAS/FONTE_MTE): nenhum número
+// duplicado à mão nem regra afirmada sem citação (auditoria 17/12, 2.4).
+const taxaPortabilidade = TAXAS.find((x) => x.id === "portabilidade");
+const taxaGarantia = TAXAS.find((x) => x.id === "garantia");
 const ITENS_CHECKLIST = [
   "Peça o saldo devedor atualizado e o CET (Custo Efetivo Total) por escrito nas duas instituições.",
-  "Compare a taxa nova com as médias oficiais: portabilidade 2,74% a.m. e com garantia 1,93% a.m. (MTE, 01/12/2026).",
+  `Compare a taxa nova com as médias oficiais: portabilidade ${formatarPct(taxaPortabilidade.taxaMes)} a.m. e com garantia ${formatarPct(taxaGarantia.taxaMes)} a.m. (MTE, ${FONTE_MTE.data}).`,
   "Confira se o prazo novo não alonga a dívida: parcela menor com prazo maior pode sair mais caro no total.",
   "Verifique se há seguro, tarifa ou produto embutido na proposta nova.",
-  "Confirme o desconto em folha (limite de 35% da remuneração disponível) e guarde o comprovante de quitação do contrato antigo.",
+  "Confirme no contracheque o desconto em folha e a margem consignável do seu contrato, e guarde o comprovante de quitação do contrato antigo.",
   "Desconfie de proposta por WhatsApp pedindo pagamento antecipado: portabilidade não cobra taxa do trabalhador para acontecer.",
 ];
 const lista = $("checklist");
@@ -261,5 +269,6 @@ for (const item of ITENS_CHECKLIST) {
   lista.append(li);
 }
 $("fontes").textContent =
-  `Fontes: ${FONTE_MTE.nome}, ${FONTE_MTE.data}; inadimplência do consignado privado de outubro/2026. ` +
-  "Dados revisados em 17/12/2026; recorte regional omitido por não constar no balanço citado. " + AVISO;
+  `Fontes: ${FONTE_MTE.nome}, ${FONTE_MTE.data} (fonte primária oficial: ${FONTE_MTE.url}); ` +
+  "inadimplência do consignado privado de outubro/2026 é registro secundário, sem divulgação primária localizada nesta curadoria. " +
+  "Dados revisados em 17/12/2026, validade até 31/01/2027; recorte regional omitido por não constar no balanço citado. " + AVISO;

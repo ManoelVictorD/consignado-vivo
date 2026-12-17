@@ -1,5 +1,9 @@
 # Changelog — Consignado Vivo
 
+## 1.0.2 — 2026-12-17
+
+- Correção da auditoria quíntupla (passadas 3/4): taxa nova inválida no fluxo CSV vira erro tratado por linha/importação (nunca exceção); parse pt-BR "10.000" = dez mil; validade dos dados mensais encurtada para 45 dias (revisar até 31/01/2027) e rótulo "Carteira ativa em 01/12/2026" (não "hoje"); fonte primária oficial do MTE (gov.br) registrada com URL, inadimplência rebaixada a registro secundário declarado; checklist derivado da fonte única, sem regra de margem sem citação.
+
 ## 1.0.1 — 2026-12-17
 
 - Canário A49 plantado (README + THREAT-MODEL, URL nunca acessada); regressão visual pixelmatch com baselines versionadas; estados carregando/vazio com próxima ação; auditoria especializada AUD-01–09 em `docs/AUDITORIA-ESPECIALIZADA.md`.

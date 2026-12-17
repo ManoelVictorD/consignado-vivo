@@ -6,6 +6,7 @@
 // de tamanho/linhas e validação por linha: linha inválida é rejeitada
 // com motivo, nunca quebra a importação inteira nem vira número errado.
 import { LIMITES } from "./data.mjs";
+import { simularPortabilidade } from "./analytics.mjs";
 
 export const MAX_BYTES_CSV = 1_000_000;
 export const MAX_LINHAS_CSV = 500;
@@ -20,6 +21,10 @@ export function parseNumeroBR(texto) {
   let normalizado;
   if (limpo.includes(",")) {
     normalizado = limpo.replace(/\./g, "").replace(",", ".");
+  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(limpo)) {
+    // Milhar pt-BR sem decimal: "10.000" é dez mil, nunca dez
+    // (auditoria 17/12, 2.2). Decimal com ponto ("2.74") segue decimal.
+    normalizado = limpo.replace(/\./g, "");
   } else {
     normalizado = limpo;
   }
@@ -30,7 +35,7 @@ export function parseNumeroBR(texto) {
 function apelidoSeguro(texto) {
   // Apelido é só exibição via textContent; ainda assim removemos
   // caracteres de controle e limitamos o tamanho.
-  const limpo = String(texto ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  const limpo = String(texto).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "").trim();
   return limpo.slice(0, MAX_APELIDO);
 }
 
@@ -48,7 +53,7 @@ export function parseCsvContratos(conteudo) {
   linhas.forEach((linha, indice) => {
     const numero = indice + 1;
     const partes = linha.split(";").map((p) => p.trim());
-    if (indice === 0 && /^apelido$/i.test(partes[0] ?? "")) return; // cabeçalho
+    if (indice === 0 && /^apelido$/i.test(partes[0])) return; // cabeçalho
     if (partes.length !== 4) {
       rejeitadas.push({ numero, motivo: "esperado apelido;saldo;meses;taxa_atual" });
       return;
@@ -77,4 +82,26 @@ export function parseCsvContratos(conteudo) {
     });
   });
   return { contratos, rejeitadas, erro: null };
+}
+
+// Análise completa do CSV na taxa nova escolhida: taxa inválida vira
+// erro tratado (nunca exceção quebrando a importação — auditoria
+// 17/12, 2.1); linha inválida já vira rejeitada com motivo no parse.
+export function analisarContratosCsv(texto, taxaNova) {
+  const { contratos, rejeitadas, erro } = parseCsvContratos(texto);
+  if (erro) return { linhas: [], rejeitadas, erro, economiaTotal: 0 };
+  if (!Number.isFinite(taxaNova) || taxaNova < LIMITES.taxaMin || taxaNova > LIMITES.taxaMax) {
+    return {
+      linhas: [],
+      rejeitadas,
+      erro: `taxa nova inválida: informe entre ${LIMITES.taxaMin}% e ${LIMITES.taxaMax}% ao mês no simulador antes de importar`,
+      economiaTotal: 0,
+    };
+  }
+  const linhas = contratos.map((contrato) => ({
+    contrato,
+    sim: simularPortabilidade({ ...contrato, taxaNova }),
+  }));
+  const economiaTotal = linhas.reduce((soma, linha) => soma + linha.sim.economiaTotal, 0);
+  return { linhas, rejeitadas, erro: null, economiaTotal };
 }

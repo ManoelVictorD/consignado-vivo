@@ -11,14 +11,18 @@ export const FONTE_MTE = Object.freeze({
   nome: "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
   data: "01/12/2026",
   periodo: "março/2025 a novembro/2026",
+  // Fonte primária oficial (gov.br/MTE), conferida em 17/12/2026.
+  tipo: "primaria",
+  url: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/dezembro/credito-do-trabalhador-chega-a-r-200-bilhoes-em-emprestimos-desde-o-lancamento",
 });
 
-// Frescor (A85): validade declarada; o teste de frescor reprova quando o
-// dado passa do teto sem revisão da fonte.
+// Frescor (A85): taxas médias são mensais — validade curta (45 dias da
+// coleta) obriga buscar o próximo balanço do MTE em vez de exibir número
+// de 01/12/2026 como se fosse de hoje por meses (auditoria 17/12, 2.4).
 export const FRESCOR = Object.freeze({
   coletadoEm: "2026-12-17",
-  validadeDias: 120,
-  revisarAte: "2027-04-16",
+  validadeDias: 45,
+  revisarAte: "2027-01-31",
 });
 
 // KPIs do programa. Todo item carrega fonte + data (validado em
@@ -50,7 +54,7 @@ export const KPIS = Object.freeze([
   },
   {
     id: "carteira-ativa",
-    rotulo: "Carteira ativa hoje",
+    rotulo: "Carteira ativa em 01/12/2026",
     valor: "R$ 135,1 bilhões",
     detalhe: "Saldo em aberto: 10,1 milhões de trabalhadores e 26,8 milhões de contratos ativos.",
     fonte: FONTE_MTE.nome,
@@ -61,7 +65,7 @@ export const KPIS = Object.freeze([
     rotulo: "Inadimplência do consignado privado",
     valor: "10,80%",
     detalhe: "Parcela em atraso em outubro/2026 — parte relevante entre quem continua empregado, sinal de falha de desconto/repasse na folha.",
-    fonte: "Consignado privado (dado de outubro/2026 registrado na análise de mercado de 15/12/2026)",
+    fonte: "Consignado privado — registro secundário de 15/12/2026, sem divulgação primária localizada nesta curadoria (rótulo rebaixado, não é número oficial do MTE)",
     dataFonte: "outubro/2026",
   },
 ]);

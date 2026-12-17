@@ -1,8 +1,8 @@
 {
   "frescor": {
     "coletadoEm": "2026-12-17",
-    "validadeDias": 120,
-    "revisarAte": "2027-04-16"
+    "validadeDias": 45,
+    "revisarAte": "2027-01-31"
   },
   "kpis": [
     {
@@ -31,7 +31,7 @@
     },
     {
       "id": "carteira-ativa",
-      "rotulo": "Carteira ativa hoje",
+      "rotulo": "Carteira ativa em 01/12/2026",
       "valor": "R$ 135,1 bilhões",
       "detalhe": "Saldo em aberto: 10,1 milhões de trabalhadores e 26,8 milhões de contratos ativos.",
       "fonte": "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
@@ -42,7 +42,7 @@
       "rotulo": "Inadimplência do consignado privado",
       "valor": "10,80%",
       "detalhe": "Parcela em atraso em outubro/2026 — parte relevante entre quem continua empregado, sinal de falha de desconto/repasse na folha.",
-      "fonte": "Consignado privado (dado de outubro/2026 registrado na análise de mercado de 15/12/2026)",
+      "fonte": "Consignado privado — registro secundário de 15/12/2026, sem divulgação primária localizada nesta curadoria (rótulo rebaixado, não é número oficial do MTE)",
       "dataFonte": "outubro/2026"
     }
   ],
