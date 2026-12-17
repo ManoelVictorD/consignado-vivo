@@ -53,6 +53,9 @@ jobs:
           node --check scripts/visual-check.mjs
           node --check scripts/perf-budget.mjs
 
+      - name: Typecheck (tsc checkJs)
+        run: npm run typecheck
+
       - name: Testes (node:test)
         run: npm run test:coverage
 

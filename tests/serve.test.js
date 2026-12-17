@@ -1,12 +1,12 @@
 // Regressões da auditoria quíntupla de 16/12/2026 (frente D): trava de
 // Host/Origin e confinamento com separador no serve local.
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { caminhoConfinado, criarServidor, hostPermitido, originPermitida } from "../scripts/serve.mjs";
+import { caminhoConfinado, caminhoRealConfinado, criarServidor, hostPermitido, originPermitida } from "../scripts/serve.mjs";
 
 test("hostPermitido: só loopback na porta do servidor", () => {
   assert.equal(hostPermitido("127.0.0.1:4173", 4173), true);
@@ -65,4 +65,20 @@ test("servidor responde 403 para Host externo e 200 para loopback", async () => 
   } finally {
     servidor2.close();
   }
+});
+
+test("caminhoRealConfinado: symlink para fora e dotfile nao sao servidos", () => {
+  const raiz = mkdtempSync(join(tmpdir(), "consignado-real-"));
+  const fora = mkdtempSync(join(tmpdir(), "consignado-fora-"));
+  writeFileSync(join(fora, "segredo.txt"), "segredo");
+  writeFileSync(join(raiz, "index.html"), "ok");
+  symlinkSync(join(fora, "segredo.txt"), join(raiz, "atalho.txt"));
+  mkdirSync(join(raiz, ".git"));
+  writeFileSync(join(raiz, ".git", "config"), "segredo");
+  mkdirSync(join(raiz, ".well-known"));
+  writeFileSync(join(raiz, ".well-known", "security.txt"), "ok");
+  assert.equal(caminhoRealConfinado(raiz, "/atalho.txt"), null);
+  assert.equal(caminhoRealConfinado(raiz, "/.git/config"), null);
+  assert.ok(caminhoRealConfinado(raiz, "/index.html"));
+  assert.ok(caminhoRealConfinado(raiz, "/.well-known/security.txt"));
 });

@@ -7,7 +7,7 @@
 // loopback (com a porta do servidor, se presente) e Origin, quando
 // presente, precisa ser loopback. Confinamento de caminho com separador:
 // diretório irmão com o mesmo prefixo (consignado-vivo-qualquer) NÃO passa.
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,6 +56,26 @@ export function caminhoConfinado(raiz, pathname) {
   return path;
 }
 
+// Confinamento real: symlink dentro da raiz apontando para fora nao e
+// servido, e dotfile (.git etc.) nunca sai — so .well-known e publico
+// (auditoria quintupla 17/12, melhoria 2.3).
+export function caminhoRealConfinado(raiz, pathname) {
+  const lexical = caminhoConfinado(raiz, pathname);
+  if (lexical === null) return null;
+  const rel = lexical.slice(raiz.length).split(sep).filter(Boolean);
+  if (rel.some((parte) => parte.startsWith(".") && parte !== ".well-known")) return null;
+  let real;
+  let raizReal;
+  try {
+    real = realpathSync(lexical);
+    raizReal = realpathSync(raiz);
+  } catch {
+    return null;
+  }
+  if (real !== raizReal && !real.startsWith(raizReal + sep)) return null;
+  return real;
+}
+
 export function criarServidor(raiz = root, portaServidor = port) {
   return createServer((req, res) => {
     try {
@@ -73,6 +93,12 @@ export function criarServidor(raiz = root, portaServidor = port) {
         return;
       }
       if (existsSync(path) && statSync(path).isDirectory()) path = join(path, "index.html");
+      path = caminhoRealConfinado(raiz, "/" + path.slice(raiz.length).split(sep).filter(Boolean).join("/"));
+      if (path === null) {
+        res.writeHead(404);
+        res.end("not found");
+        return;
+      }
       if (!existsSync(path)) {
         res.writeHead(404);
         res.end("not found");

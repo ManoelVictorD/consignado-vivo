@@ -1,6 +1,4 @@
-// app.mjs — interface do Consignado Vivo. Sem HTML injetado: todo texto
-// entra por textContent e todo nó é criado com createElement, então
-// dado importado nunca vira marcação executável.
+// app.mjs — interface. Sem HTML injetado: textContent + createElement.
 import {
   cenarios, formatarBRL, formatarPct, fracaoTermometro, gerarCsvSimulacao,
   gerarResumoTexto, simularPortabilidade, taxaAnualEfetiva, validarSimulacao,
@@ -11,10 +9,11 @@ import { montarCarregando, linhaVazia } from "./estados.mjs";
 
 // Frame-buster (Pages não permite header frame-ancestors; A39/A7).
 if (window.top !== window.self) {
-  try { window.top.location = window.self.location; } catch { /* cross-origin: segue */ }
+  try { window.top.location.href = window.self.location.href; } catch { /* cross-origin: segue */ }
 }
 
-const $ = (id) => document.getElementById(id);
+/** @returns {HTMLElement & HTMLInputElement} */
+const $ = (id) => /** @type {any} */ (document.getElementById(id));
 function el(tag, classe, texto) {
   const no = document.createElement(tag);
   if (classe) no.className = classe;
@@ -62,10 +61,10 @@ const campos = {
   saldo: $("in-saldo"), meses: $("in-meses"),
   taxaAtual: $("in-taxa-atual"), taxaNova: $("in-taxa-nova"),
 };
-campos.saldo.value = PADRAO.saldo;
-campos.meses.value = PADRAO.meses;
-campos.taxaAtual.value = PADRAO.taxaAtual;
-campos.taxaNova.value = PADRAO.taxaNova;
+campos.saldo.value = String(PADRAO.saldo);
+campos.meses.value = String(PADRAO.meses);
+campos.taxaAtual.value = String(PADRAO.taxaAtual);
+campos.taxaNova.value = String(PADRAO.taxaNova);
 $("aviso").textContent = AVISO;
 
 let simulacaoAtual = null;
@@ -151,7 +150,7 @@ function renderizarCenarios(sim) {
 }
 
 for (const campo of Object.values(campos)) campo.addEventListener("input", renderizarSimulacao);
-document.querySelectorAll(".preset").forEach((botao) => {
+/** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(".preset")).forEach((botao) => {
   botao.addEventListener("click", () => {
     campos.taxaNova.value = botao.dataset.taxa;
     renderizarSimulacao();
@@ -190,8 +189,7 @@ function analisarContratos(texto) {
   const status = $("csv-status");
   const corpo = $("tabela-contratos").querySelector("tbody");
   const taxaNova = Number(campos.taxaNova.value);
-  // Taxa nova inválida e linha inválida são erro tratado, nunca exceção
-  // quebrando a importação (auditoria 17/12, 2.1).
+  // Taxa/linha inválida: erro tratado, nunca exceção (17/12, 2.1).
   const { linhas, rejeitadas, erro, economiaTotal } = analisarContratosCsv(texto, taxaNova);
   corpo.replaceChildren();
   if (erro) {
@@ -221,7 +219,7 @@ function analisarContratos(texto) {
 }
 $("btn-importar").addEventListener("click", () => analisarContratos($("csv-texto").value));
 $("csv-arquivo").addEventListener("change", async (evento) => {
-  const arquivo = evento.target.files?.[0];
+  const arquivo = /** @type {HTMLInputElement} */ (evento.target).files?.[0];
   if (!arquivo) return;
   if (arquivo.size > 1_000_000) {
     $("csv-status").textContent = "Importação recusada: arquivo acima do teto de 1 MB.";

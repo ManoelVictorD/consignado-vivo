@@ -1,5 +1,10 @@
 # Changelog — Consignado Vivo
 
+## Fechamento da quíntupla — 2026-12-17
+
+- Serve local com confinamento por realpath e dotfiles bloqueados; cobertura inclui `estados.mjs`; lint e typecheck (tsc checkJs) reais no CI.
+- `docs/ESPECIALISTAS.md` ESP-01–21 (A110/F93).
+
 ## 1.0.2 — 2026-12-17
 
 - Correção da auditoria quíntupla (passadas 3/4): taxa nova inválida no fluxo CSV vira erro tratado por linha/importação (nunca exceção); parse pt-BR "10.000" = dez mil; validade dos dados mensais encurtada para 45 dias (revisar até 31/01/2027) e rótulo "Carteira ativa em 01/12/2026" (não "hoje"); fonte primária oficial do MTE (gov.br) registrada com URL, inadimplência rebaixada a registro secundário declarado; checklist derivado da fonte única, sem regra de margem sem citação.
