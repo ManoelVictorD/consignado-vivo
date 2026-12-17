@@ -23,3 +23,8 @@ A canary token tipo URL (A49) está **plantada** desde 17/12/2026: a URL https c
 ## Fora de escopo / N/A justificado
 
 Sem servidor, banco, autenticação, sessão, upload para servidor, IA/LLM, IoT ou app móvel: as classes correspondentes da baseline são N/A por superfície inexistente — detalhe no [THREAT-MODEL.md](THREAT-MODEL.md) (A57–A64) e na [matriz de testes](docs/MATRIZ-TESTES.md).
+
+## Canais com link direto
+
+- Relato privado de vulnerabilidade: https://github.com/ManoelVictorD/consignado-vivo/security/advisories/new
+- security.txt ao vivo: https://manoelvictord.github.io/consignado-vivo/.well-known/security.txt
