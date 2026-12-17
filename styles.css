@@ -64,7 +64,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem) 3rem
    o valor nunca fica sobre a barra nem é cortado. */
 .termometro { display: grid; gap: 1.1rem; margin-top: 1.4rem; }
 .termo {
-  display: grid; grid-template-columns: minmax(180px, 300px) 1fr minmax(110px, auto);
+  display: grid; grid-template-columns: minmax(180px, 300px) minmax(0, 1fr) minmax(110px, auto);
   align-items: center; gap: 1rem; background: var(--papel);
   border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.2rem;
 }
@@ -74,8 +74,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem) 3rem
 .termo-barra { height: 100%; border-radius: 999px; background: var(--petroleo-2); }
 .termo[data-id="media"] .termo-barra { background: var(--coral); }
 .termo[data-id="garantia"] .termo-barra { background: var(--verde); }
-.termo-valor { font-size: 1.9rem; font-weight: 800; color: var(--petroleo); white-space: nowrap; text-align: right; }
-.termo-valor small { display: block; font-size: .78rem; font-weight: 600; color: var(--tinta-suave); }
+.termo-valor { font-size: 1.9rem; font-weight: 800; color: var(--petroleo); text-align: right; min-width: 0; }
+.termo-valor small { display: block; font-size: .78rem; font-weight: 600; color: var(--tinta-suave); overflow-wrap: anywhere; }
 
 /* Simulador em destaque */
 .simulador {
@@ -124,7 +124,7 @@ textarea {
   width: 100%; font: inherit; padding: .8rem; border: 2px solid var(--linha);
   border-radius: 12px; background: #fff; color: var(--tinta); margin-top: .4rem;
 }
-code { background: #efe7d8; padding: .1rem .35rem; border-radius: 6px; }
+code { background: #efe7d8; padding: .1rem .35rem; border-radius: 6px; overflow-wrap: anywhere; }
 
 /* Checklist */
 .checklist { list-style: none; padding: 0; display: grid; gap: .7rem; }
@@ -140,7 +140,7 @@ footer a { color: var(--coral); }
 
 @media (max-width: 720px) {
   .kpi:first-child { grid-column: span 1; }
-  .termo { grid-template-columns: 1fr auto; }
+  .termo { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
   .termo-trilho { grid-column: 1 / -1; order: 3; }
   .termo-valor { font-size: 1.5rem; }
 }
