@@ -13,7 +13,7 @@ Regra: camada só é declarada com evidência localizável (arquivo de teste, jo
 | Sistema | ✅ | fluxo importar→simular→exportar nos testes + console-check |
 | E2E/UI | ✅ | Playwright headless com interação real (`scripts/console-check.mjs`) local + CI |
 | Acessibilidade | ✅ | axe-core real no navegador (`scripts/axe-check.mjs`), critical/serious reprova; 0 violações no nascimento |
-| Visual/regressão | ✅ | `scripts/visual-check.mjs`: 3 viewports (1440/834/390), screenshots como artefato do CI, gate de rolagem horizontal e rótulo sobreposto/cortado; screenshots olhados no nascimento |
+| Visual/regressão | ✅ | `scripts/visual-check.mjs`: 3 viewports (1440/834/390), regressão pixelmatch com baselines versionadas em `tests/visual-baselines/` (teto 2%), gate de rolagem horizontal e rótulo sobreposto/cortado; screenshots olhados |
 | Performance | ✅ | `scripts/perf-budget.mjs`: orçamento de bytes da UI (medido 38.608, budget 44.000) |
 | Carga | N/A | estático no Pages; cálculo local limitado por tetos do parser |
 | Estresse | GAP nomeado | tetos de parser testados; sem estresse de UI com 500 contratos |
@@ -56,7 +56,7 @@ Ferramenta real com comando que reprova, não menção. Ratchet medido no nascim
 | Coverage threshold (A82) | node --experimental-test-coverage lines100/branches94/functions100 sobre src/analytics.mjs, src/pipeline.mjs, src/data.mjs (medido lines 100, branches 94,19, functions 100); roda no CI de push (`npm run test:coverage`) |
 | Mutação (A83) | Stryker analytics+pipeline (command runner), score medido 78,24 (302 mortos, 84 sobreviventes), break=78 em stryker.conf.json; workflow agendado `elevacao.yml` |
 | Axe/a11y (A84) | axe-core 4.10.3 no Chromium real via `scripts/axe-check.mjs` no CI; 0 violações no nascimento |
-| Regressão visual (A85) | `scripts/visual-check.mjs` 3 viewports + screenshots artefato; gate de sobreposição/corte de rótulo e rolagem horizontal |
+| Regressão visual (A85) | `scripts/visual-check.mjs` 3 viewports + baselines pixelmatch versionadas + screenshots artefato; gate de sobreposição/corte de rótulo e rolagem horizontal |
 | Performance (A86) | `scripts/perf-budget.mjs` + `scripts/perf-budget.json` (38.608 medidos, budget 44.000) no CI |
 | Frescor (A87) | `tests/frescor.test.js`: validade declarada 120 dias (revisar até 16/04/2027) + fonte/data em cada número |
 | innerHTML (A88) | zero atribuições em src (DOM/textContent), travado em `tests/security.test.js` |
@@ -65,4 +65,4 @@ Ferramenta real com comando que reprova, não menção. Ratchet medido no nascim
 
 ## Auditores especializados AUD-01–AUD-09 (A98–A106, regra 52)
 
-Gate de nascimento conferido em 17/12/2026 sobre o HEAD publicado (SHA no log do lote): AUD-01 segurança ✅ (CI completo + THREAT-MODEL A57–A64) · AUD-02 testes ✅ (49 testes, coverage/mutação/fuzz) · AUD-03 design/personalidade ✅ (identidade própria petróleo+coral, DESIGN.md) · AUD-04 layout visual ✅ (3 viewports olhados, rótulo sem sobreposição) · AUD-05 acessibilidade ✅ (axe 0 violações) · AUD-06 performance ✅ (budget de bytes) · AUD-07 dados/frescor ✅ (fonte+data, validade) · AUD-08 documentação ✅ (README/MATRIZ/THREAT/SECURITY/INCIDENT/CHANGELOG) · AUD-09 supply chain ✅ (SHA+actions.lock, cooldown, SBOM). Ressalva única: canário A49 não plantada, declarada, trava vermelha honesta.
+Vereditos AUD-01–AUD-09 no artefato próprio `docs/AUDITORIA-ESPECIALIZADA.md` (re-verificação 17/12/2026 na auditoria recorrente, com evidência por auditor); canário A49 plantado, sem ressalva.

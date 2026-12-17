@@ -59,7 +59,7 @@
       </div>
       <p id="sim-erro" class="erro" role="alert" hidden></p>
     </form>
-    <div id="sim-resultado" class="sim-resultado" aria-live="polite"></div>
+    <div id="sim-resultado" class="sim-resultado" aria-live="polite" aria-busy="true"><div class="estado-carregando" data-estado="carregando" role="status"><div class="skeleton skeleton-linha" aria-hidden="true"></div><p>Carregando a simulação…</p></div></div>
     <div class="acoes">
       <button type="button" id="btn-copiar">Copiar resumo</button>
       <button type="button" id="btn-csv">Baixar CSV da simulação</button>
@@ -102,7 +102,7 @@
           <th scope="col">Taxa atual</th><th scope="col">Parcela atual</th><th scope="col">Parcela na taxa nova</th>
           <th scope="col">Economia total</th>
         </tr></thead>
-        <tbody><tr><td colspan="7" class="vazio">Nenhum contrato analisado ainda.</td></tr></tbody>
+        <tbody><tr><td colspan="7" class="vazio" data-estado="vazio">Nenhum contrato analisado ainda. Cole um CSV ou importe o arquivo para ver a economia.</td></tr></tbody>
       </table>
     </div>
   </section>

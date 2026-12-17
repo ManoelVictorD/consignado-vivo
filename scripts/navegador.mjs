@@ -49,6 +49,6 @@ export async function abrirNavegador() {
   }
   return chromium.launch({
     executablePath,
-    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--no-sandbox"],
+    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--no-sandbox", "--font-render-hinting=none", "--disable-lcd-text", "--force-device-scale-factor=1"],
   });
 }

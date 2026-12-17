@@ -1,5 +1,9 @@
 # Changelog — Consignado Vivo
 
+## 1.0.1 — 2026-12-17
+
+- Canário A49 plantado (README + THREAT-MODEL, URL nunca acessada); regressão visual pixelmatch com baselines versionadas; estados carregando/vazio com próxima ação; auditoria especializada AUD-01–09 em `docs/AUDITORIA-ESPECIALIZADA.md`.
+
 ## 1.0.0 — 2026-12-17
 
 - Nascimento do projeto (lote GitHub 17/12, BI & Dashboards, aprovado em 15/12/2026): painel imersivo do Crédito do Trabalhador com dados do MTE de 01/12/2026 — mais de R$ 200 bilhões desde março/2025, 16,2 milhões de trabalhadores, 62,1 milhões de contratos, carteira ativa de R$ 135,1 bilhões, taxa média 3,48% a.m., portabilidade 2,74% a.m., com garantia 1,93% a.m., inadimplência de 10,80% em outubro/2026 — cada número com fonte e data; recorte regional omitido honestamente por não constar no balanço citado.

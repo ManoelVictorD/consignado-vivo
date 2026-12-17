@@ -147,3 +147,12 @@ footer a { color: var(--coral); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Estados (A95): carregando com skeleton de altura reservada (sem
+   salto de layout) e vazio com próxima ação. */
+.estado-carregando { color: var(--tinta-suave); padding: .5rem 0; }
+.estado-vazio { color: var(--tinta-suave); }
+.skeleton { border-radius: 8px; background: var(--linha); }
+.skeleton-linha { height: 4.5rem; margin-bottom: .6rem; animation: skeleton-pulso 1.2s ease-in-out infinite alternate; }
+@keyframes skeleton-pulso { from { opacity: .45; } to { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-linha { animation: none; } }

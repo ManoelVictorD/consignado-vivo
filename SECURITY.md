@@ -18,7 +18,7 @@ Use o **Private Vulnerability Reporting** do GitHub deste repositório (aba Secu
 
 ## Ressalva A49 (canary)
 
-A canary token tipo URL **não está plantada** neste repo: a rota válida de criação sem cartão parado não completou neste ambiente na construção (17/12/2026), sem retorno de URL utilizável. Nenhuma URL foi inventada nem acessada. É exceção declarada, não nascimento silencioso: o plantio (token tipo URL, nunca credencial) e o registro da URL https no README + THREAT-MODEL seguem pendentes em commit próprio, cobrados pela trava `canary-trava` a cada push — que fica vermelha de propósito até lá.
+A canary token tipo URL (A49) está **plantada** desde 17/12/2026: a URL https consta no README e no THREAT-MODEL (nunca acessada por nós) e a trava `canary-trava` confere a presença nos dois arquivos a cada push.
 
 ## Fora de escopo / N/A justificado
 

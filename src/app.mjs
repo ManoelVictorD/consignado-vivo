@@ -7,6 +7,7 @@ import {
 } from "./analytics.mjs";
 import { AVISO, FONTE_MTE, KPIS, PADRAO, TAXAS } from "./data.mjs";
 import { parseCsvContratos } from "./pipeline.mjs";
+import { montarCarregando, linhaVazia } from "./estados.mjs";
 
 // Frame-buster (Pages não permite header frame-ancestors; A39/A7).
 if (window.top !== window.self) {
@@ -135,11 +136,8 @@ function renderizarCenarios(sim) {
   const corpo = $("tabela-cenarios").querySelector("tbody");
   corpo.replaceChildren();
   if (!sim) {
-    const tr = el("tr");
-    const td = el("td", "vazio", "Corrija os valores do simulador para ver os cenários.");
-    td.colSpan = 6;
-    tr.append(td);
-    corpo.append(tr);
+    corpo.append(linhaVazia(document, 6, "Nenhum cenário para mostrar.",
+      "Corrija os valores do simulador para ver os cenários."));
     return;
   }
   for (const c of cenarios(sim.saldo, sim.meses, TAXAS)) {
@@ -161,6 +159,7 @@ document.querySelectorAll(".preset").forEach((botao) => {
 });
 $("form-sim").addEventListener("submit", (evento) => evento.preventDefault());
 renderizarSimulacao();
+$("sim-resultado").setAttribute("aria-busy", "false");
 
 // --- Exportações ------------------------------------------------------------
 $("btn-copiar").addEventListener("click", async () => {
@@ -194,11 +193,8 @@ function analisarContratos(texto) {
   corpo.replaceChildren();
   if (erro) {
     status.textContent = `Importação recusada: ${erro}.`;
-    const tr = el("tr");
-    const td = el("td", "vazio", "Nenhum contrato analisado.");
-    td.colSpan = 7;
-    tr.append(td);
-    corpo.append(tr);
+    corpo.append(linhaVazia(document, 7, "Nenhum contrato analisado.",
+      "Confira o CSV e tente de novo."));
     return;
   }
   const taxaNova = Number(campos.taxaNova.value);
@@ -214,11 +210,8 @@ function analisarContratos(texto) {
     corpo.append(tr);
   }
   if (!contratos.length) {
-    const tr = el("tr");
-    const td = el("td", "vazio", "Nenhum contrato válido no CSV.");
-    td.colSpan = 7;
-    tr.append(td);
-    corpo.append(tr);
+    corpo.append(linhaVazia(document, 7, "Nenhum contrato válido no CSV.",
+      "Confira o cabeçalho apelido;saldo;meses;taxa_atual e tente de novo."));
   }
   const rejeitadasTxt = rejeitadas.length
     ? ` ${rejeitadas.length} linha(s) rejeitada(s): ${rejeitadas.map((r) => `linha ${r.numero} (${r.motivo})`).join("; ")}.`
@@ -235,7 +228,17 @@ $("csv-arquivo").addEventListener("change", async (evento) => {
     $("csv-status").textContent = "Importação recusada: arquivo acima do teto de 1 MB.";
     return;
   }
-  analisarContratos(await arquivo.text());
+  const corpo = $("tabela-contratos").querySelector("tbody");
+  const tr = el("tr");
+  const td = el("td");
+  td.colSpan = 7;
+  td.append(montarCarregando(document, "Carregando contratos do arquivo…"));
+  tr.append(td);
+  corpo.replaceChildren(tr);
+  $("tabela-contratos").setAttribute("aria-busy", "true");
+  const texto = await arquivo.text();
+  $("tabela-contratos").setAttribute("aria-busy", "false");
+  analisarContratos(texto);
 });
 
 // --- Checklist e fontes -------------------------------------------------------

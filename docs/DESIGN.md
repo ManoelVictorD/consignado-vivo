@@ -23,5 +23,5 @@ Tipografia: pilha do sistema (`Segoe UI`, system-ui, …) — zero fonte externa
 
 - **Termômetro de taxa:** cada linha é grade de três colunas (rótulo | trilho | valor). O valor fica **fora** da barra, em coluna própria com `white-space: nowrap`; no celular o trilho desce para a linha de baixo. Rótulo nunca sobrepõe nem é cortado — provado pelo gate `scripts/visual-check.mjs` (bounding boxes) e pelos screenshots dos 3 viewports.
 - **Hierarquia:** hero petróleo em tela cheia com KPI assimétricos (o primeiro ocupa duas colunas), simulador com borda coral e sombra como peça central, tabelas com rolagem horizontal contida.
-- **Estados:** erro de validação em texto com `role="alert"`, economia negativa reportada com alerta, tabela de contratos com estado vazio explícito, foco visível coral-escuro, `prefers-reduced-motion` respeitado, skip-link para o simulador.
+- **Estados:** carregando com skeleton aria-busy (boot do resultado e importação de CSV, sem salto de layout), vazio com próxima ação (contratos/cenários), erro de validação em texto com `role="alert"`, economia negativa reportada com alerta, foco visível coral-escuro, `prefers-reduced-motion` respeitado, skip-link para o simulador.
 - **Acessibilidade:** axe-core real no navegador reprova violação critical/serious; contraste conferido pelo próprio axe (0 violações no nascimento).

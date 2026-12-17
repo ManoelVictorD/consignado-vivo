@@ -1,12 +1,26 @@
 // visual-check.mjs — regressão visual em 3 viewports (desktop, tablet,
-// celular): captura screenshot de cada um e reprova se houver rolagem
-// horizontal, rótulo de gráfico sobreposto/cortado ou elemento-chave
-// fora da tela. Os screenshots vão para o diretório dado (artefato no
-// CI) para leitura humana — gate mecânico + olho, nunca só um deles.
+// celular): screenshot do topo comparado pixel a pixel (pixelmatch)
+// com a baseline versionada em tests/visual-baselines/, e reprova se
+// houver rolagem horizontal, rótulo de gráfico sobreposto/cortado ou
+// elemento-chave fora da tela. Os screenshots vão para o diretório
+// dado (artefato no CI) para leitura humana — gate mecânico + olho,
+// nunca só um deles. Atualizar baseline (só com revisão visual
+// registrada): node scripts/visual-check.mjs --atualizar-baselines
 // Uso: node scripts/visual-check.mjs [--url URL] [--saida DIR]
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import pixelmatch from "pixelmatch";
+import { PNG } from "pngjs";
 import { abrirNavegador } from "./navegador.mjs";
+
+const BASELINES = join(dirname(fileURLToPath(import.meta.url)), "..",
+  "tests", "visual-baselines");
+const ATUALIZAR = process.argv.includes("--atualizar-baselines");
+// Tolerância 2%: antialiasing de fonte entre Chromium local e Chrome
+// do CI (hinting/LCD desligados no navegador.mjs); quebra de layout
+// real passa muito disso e o gate de bounding boxes é exato.
+const MAX_DIFF_RATIO = 0.02;
 
 const arg = (nome, padrao) => (process.argv.includes(nome)
   ? process.argv[process.argv.indexOf(nome) + 1] : padrao);
@@ -55,7 +69,36 @@ try {
       return achados;
     });
     for (const p of problemas) falhas.push(`${vp.nome}: ${p}`);
-    await page.screenshot({ path: join(saida, `${vp.nome}-topo.png`) });
+    // Barra de rolagem difere entre Chromium local e Chrome do CI.
+    await page.evaluate(() => {
+      const estilo = document.createElement("style");
+      estilo.textContent = "::-webkit-scrollbar{display:none!important}html{scrollbar-width:none!important}";
+      document.head.append(estilo);
+    });
+    await page.waitForTimeout(150);
+    const foto = await page.screenshot({ path: join(saida, `${vp.nome}-topo.png`) });
+    mkdirSync(BASELINES, { recursive: true });
+    const baselinePath = join(BASELINES, `${vp.nome}.png`);
+    if (ATUALIZAR || !existsSync(baselinePath)) {
+      writeFileSync(baselinePath, foto);
+      console.log(`baseline visual ${vp.nome} ${ATUALIZAR ? "atualizada" : "criada"}`);
+    } else {
+      const atual = PNG.sync.read(foto);
+      const base = PNG.sync.read(readFileSync(baselinePath));
+      if (atual.width !== base.width || atual.height !== base.height) {
+        falhas.push(`${vp.nome}: tamanho divergiu da baseline (${atual.width}x${atual.height} vs ${base.width}x${base.height})`);
+      } else {
+        const diff = new PNG({ width: atual.width, height: atual.height });
+        const diferentes = pixelmatch(base.data, atual.data, diff.data,
+          atual.width, atual.height, { threshold: 0.1 });
+        const ratio = diferentes / (atual.width * atual.height);
+        console.log(`regressão visual ${vp.nome}: ${(ratio * 100).toFixed(3)}% de pixels diferentes (teto ${MAX_DIFF_RATIO * 100}%)`);
+        if (ratio > MAX_DIFF_RATIO) {
+          writeFileSync(join(saida, `${vp.nome}-diff.png`), PNG.sync.write(diff));
+          falhas.push(`${vp.nome}: regressão visual de ${(ratio * 100).toFixed(2)}% acima do teto`);
+        }
+      }
+    }
     await page.locator("#simulador").scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
     await page.screenshot({ path: join(saida, `${vp.nome}-simulador.png`) });
@@ -69,4 +112,4 @@ if (falhas.length) {
   console.error("FALHA visual:\n" + falhas.map((f) => `  - ${f}`).join("\n"));
   process.exit(1);
 }
-console.log("OK visual: 3 viewports sem rolagem horizontal nem rótulo sobreposto/cortado.");
+console.log("OK visual: 3 viewports sem rolagem horizontal, sem rótulo sobreposto/cortado e dentro da baseline pixelmatch.");

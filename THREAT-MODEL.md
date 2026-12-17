@@ -39,9 +39,13 @@ Painel estático de BI (Crédito do Trabalhador × simulador de portabilidade) n
 - **A63 Humano (social/insider/físico):** mantenedor único; risco é a conta GitHub — mitigado por CODEOWNERS, branch protection, push protection e PVR; engenharia social contra o mantenedor fica fora do controle do repo (registrado, não fingido). Risco específico do domínio: golpista usando o painel como isca de "portabilidade" — mitigado pelo aviso educativo e pelo checklist antigolpe.
 - **A64 Detecção/resposta exercitada:** uptime horário abre issue, ZAP semanal, secret-scan semanal, canary-trava a cada push; procedimento em [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md).
 
-## Canário A49
+## Canário (A49)
 
-- **Canary token (A49) NÃO plantada** neste nascimento (17/12/2026): a rota válida de criação sem cartão parado não completou neste ambiente (sem navegador operável pelo construtor). Nenhuma URL foi inventada nem acessada. A trava `canary-trava` é estrita e fica **vermelha de propósito** até o plantio em commit próprio, quando a URL https do canário entrar aqui e no README (leitura apenas, nunca acessada por nós).
+- **Canary token (A49) plantado em 17/12/2026:** https://canarytokens.com/static/images/pi8bc78ii53oqc4y3hlxr3zo4/index.html —
+  tripwire de detecção (web bug, memo conforme o repositório); se
+  alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca
+  acessada por nós; a trava `canary-trava` confere a presença aqui e
+  no README sem acessar a URL.
 
 ## Limites honestos
 
