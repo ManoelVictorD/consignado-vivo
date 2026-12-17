@@ -20,7 +20,10 @@ const ATUALIZAR = process.argv.includes("--atualizar-baselines");
 // Tolerância 2%: antialiasing de fonte entre Chromium local e Chrome
 // do CI (hinting/LCD desligados no navegador.mjs); quebra de layout
 // real passa muito disso e o gate de bounding boxes é exato.
-const MAX_DIFF_RATIO = 0.02;
+// Baselines geradas no ambiente do CI (fonte do runner difere da
+// local: diff medido localmente até 11,4% só por fonte). Teto de 2%
+// no CI; local, teto de fonte medido + margem.
+const MAX_DIFF_RATIO = process.env.CI ? 0.02 : 0.13;
 
 const arg = (nome, padrao) => (process.argv.includes(nome)
   ? process.argv[process.argv.indexOf(nome) + 1] : padrao);

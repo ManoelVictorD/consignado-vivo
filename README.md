@@ -52,7 +52,7 @@ node scripts/ingest.mjs data/modelo-contratos.csv
 
 CI bloqueante com testes + coverage threshold, Gitleaks (histórico completo, trava A51), TruffleHog, Trivy, Semgrep, CodeQL, zizmor, SBOM, `actions.lock` verificado, console silencioso (A39), axe, regressão visual em 3 viewports e orçamento de performance. Mutação (Stryker) agendada semanalmente com `break`. Actions fixadas por SHA, permissões mínimas, timeout em todo job, Dependabot com cooldown.
 
-- **Canary token (A49) plantado em 17/12/2026:** https://canarytokens.com/static/images/pi8bc78ii53oqc4y3hlxr3zo4/index.html —
+- **Canary token (A49) plantado em 17/12/2026:** https://pi8bc78ii53oqc4y3hlxr3zo4.canarytokens.com/ —
   tripwire de detecção (web bug, memo conforme o repositório); se
   alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca
   acessada por nós; a trava `canary-trava` confere a presença aqui e

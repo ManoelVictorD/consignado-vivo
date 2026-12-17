@@ -11,4 +11,4 @@ Casos cobertos (testes + fuzz determinístico):
 - Placeholder/segredo no histórico — URI de teste só em pedaços; Gitleaks+TruffleHog no CI.
 - Serve local — trava Host/Origin anti-rebinding e confinamento de caminho com separador (`tests/serve.test.js`).
 
-Nenhum achado confirmado em aberto nesta versão; a canary A49 segue como ressalva explícita (ver README/SECURITY/THREAT-MODEL), não como achado de código.
+Nenhum achado confirmado em aberto nesta versão; a canary A49 foi plantada em 17/12/2026 (ver README/SECURITY/THREAT-MODEL), sem ressalva em aberto.

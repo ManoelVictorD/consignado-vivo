@@ -41,7 +41,7 @@ Painel estático de BI (Crédito do Trabalhador × simulador de portabilidade) n
 
 ## Canário (A49)
 
-- **Canary token (A49) plantado em 17/12/2026:** https://canarytokens.com/static/images/pi8bc78ii53oqc4y3hlxr3zo4/index.html —
+- **Canary token (A49) plantado em 17/12/2026:** https://pi8bc78ii53oqc4y3hlxr3zo4.canarytokens.com/ —
   tripwire de detecção (web bug, memo conforme o repositório); se
   alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca
   acessada por nós; a trava `canary-trava` confere a presença aqui e
