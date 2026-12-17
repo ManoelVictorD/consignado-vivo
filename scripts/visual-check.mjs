@@ -7,8 +7,9 @@
 // nunca só um deles. Atualizar baseline (só com revisão visual
 // registrada): node scripts/visual-check.mjs --atualizar-baselines
 // Uso: node scripts/visual-check.mjs [--url URL] [--saida DIR]
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
@@ -28,8 +29,26 @@ const MAX_DIFF_RATIO = process.env.CI ? 0.02 : 0.13;
 const arg = (nome, padrao) => (process.argv.includes(nome)
   ? process.argv[process.argv.indexOf(nome) + 1] : padrao);
 const url = arg("--url", "http://127.0.0.1:4173/");
-const saida = arg("--saida", "/tmp/consignado-vivo-visual");
-mkdirSync(saida, { recursive: true });
+// Saída sempre em diretório temporário privado criado com mkdtemp
+// (nome aleatório, modo 0700): caminho previsível em /tmp permitiria
+// ataque de symlink por outro usuário local (CodeQL
+// js/insecure-temporary-file). Com --saida, o diretório informado é
+// validado (nunca symlink) e os arquivos vão para uma subpasta
+// mkdtemp dentro dele; sem --saida, mkdtemp direto no tmpdir.
+function prepararSaida(informada) {
+  if (!informada) return mkdtempSync(join(tmpdir(), "consignado-vivo-visual-"));
+  const base = resolve(informada);
+  if (existsSync(base)) {
+    const info = lstatSync(base);
+    if (info.isSymbolicLink() || !info.isDirectory()) {
+      throw new Error(`--saida não é um diretório válido: ${base}`);
+    }
+  } else {
+    mkdirSync(base, { recursive: true, mode: 0o700 });
+  }
+  return mkdtempSync(join(base, "run-"));
+}
+const saida = prepararSaida(arg("--saida", undefined));
 
 const VIEWPORTS = [
   { nome: "desktop", width: 1440, height: 1000 },
