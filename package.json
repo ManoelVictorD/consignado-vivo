@@ -24,8 +24,10 @@
     "test:coverage": "node --experimental-test-coverage --test-coverage-include='src/analytics.mjs' --test-coverage-include='src/pipeline.mjs' --test-coverage-include='src/data.mjs' --test-coverage-include='src/estados.mjs' --test-coverage-lines=100 --test-coverage-branches=94 --test-coverage-functions=100 --test tests/*.test.js",
     "test:mutation": "stryker run",
     "visual-check": "node scripts/visual-check.mjs",
-    "lint": "node --check src/data.mjs && node --check src/analytics.mjs && node --check src/pipeline.mjs && node --check src/estados.mjs && node --check src/app.mjs && node --check scripts/serve.mjs",
-    "typecheck": "tsc --noEmit"
+    "lint": "node scripts/lint-real.mjs",
+    "typecheck": "tsc --noEmit",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs"
   },
   "type": "module",
   "version": "1.0.0",
