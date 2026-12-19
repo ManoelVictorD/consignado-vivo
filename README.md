@@ -8,6 +8,10 @@ O programa passou de **R$ 200 bilhões** desde março/2025, com **16,2 milhões*
 
 Fonte de todos os números do programa: **Ministério do Trabalho e Emprego (MTE), balanço do Crédito do Trabalhador, 01/12/2026**. Inadimplência do consignado privado de **10,80%** em outubro/2026. Recorte por região não é exibido: o balanço citado não traz essa quebra, e estimar seria inventar número.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## O que tem aqui
 
 - **KPIs oficiais grandes** com fonte e data em cada número.
