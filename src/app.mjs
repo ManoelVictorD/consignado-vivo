@@ -23,7 +23,7 @@ function el(tag, classe, texto) {
 
 // --- KPIs oficiais -------------------------------------------------------
 const kpis = $("kpis");
-kpis.replaceChildren(); // cartoes pre-renderizados no HTML (CLS); troca na mesma tarefa, sem pintura intermediaria
+kpis.replaceChildren(); // pre-render no HTML (CLS)
 for (const k of KPIS) {
   const card = el("article", "kpi");
   card.append(
