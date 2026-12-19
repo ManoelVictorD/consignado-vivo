@@ -18,3 +18,20 @@ compara pixel a pixel com `tests/visual-baselines/`.
 | AUD-07 Full-stack | N/A | Superfície inexistente: sem servidor nem integração cliente-servidor (painel estático); contrato interno CSV/JSON validado na importação/exportação com testes |
 | AUD-08 Arsenal/referências | PASSA | Referência→decisão→evidência: termômetro de taxa de mercado → barra com valor fora e leitura em linguagem simples (`docs/DESIGN.md`); balanço MTE 01/12/2026 → KPI com fonte/data por número; template de nascimento → piso completo (`docs/MATRIZ-TESTES.md`) |
 | AUD-09 Cético independente | PASSA | Refutação tentada: conta Price conferida à mão (R$ 10.000/24m de 3,48% para 2,74% economiza R$ 1.136,67), região omitida sem inventar quebra, CSV hostil rejeitado por linha; canário A49 plantado em 17/12/2026 por leitura de arquivo, URL nunca acessada |
+
+## Correção da auditoria especializada de 2026-12-19 (AUD-04)
+
+Base auditada: HEAD `6fbdeaecf03478766ce6187ee87673789e340932`, relido ao
+vivo e igual ao snapshot local antes da correção.
+
+| Erro | Correção na causa | Evidência depois |
+|---|---|---|
+| axe `scrollable-region-focusable` (2 nós em tablet e celular): regiões roláveis das tabelas sem foco de teclado | `tabindex="0"`, `role="region"` e `aria-label` nomeando cada tabela nas duas regiões | axe zero nos 3 viewports, servindo o snapshot local |
+| CLS confirmado sem interceptação: 0,351 no desktop, 0,645 no tablet e 0,508 no celular, causado pelos KPIs e pela fonte do hero preenchidos por JavaScript depois da primeira pintura | cartões de KPI e fonte do hero pré-renderizados no HTML com os mesmos valores dos dados; o JavaScript troca o conteúdo na mesma tarefa, sem pintura intermediária | CLS 0 nos 3 viewports; console zero; overflow horizontal 0 |
+
+O erro de console da captura interceptada era artefato da interceptação:
+`sw.js` responde 200 por curl e o console local é zero. Screenshots antes
+e depois olhados com rubrica de sobreposição, corte, fora de card e
+overflow: nenhum defeito visual. Suíte completa: 62 testes verdes,
+incluindo a regressão nomeada `regressao-auditoria-2026-12-19.test.js`,
+que confere os KPIs do HTML contra os dados.
