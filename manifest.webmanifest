@@ -26,5 +26,62 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Simular portabilidade",
+      "short_name": "Simular",
+      "description": "Comparar a taxa atual com a nova pela tabela Price",
+      "url": "./#simulador",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Termômetro de taxas",
+      "short_name": "Termômetro",
+      "description": "Ver as taxas médias do consignado CLT",
+      "url": "./#termometro",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Checklist do contrato",
+      "short_name": "Checklist",
+      "description": "Conferir o contrato antes de assinar",
+      "url": "./#checklist",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/desktop.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Tela principal no computador"
+    },
+    {
+      "src": "screenshots/celular.jpg",
+      "sizes": "390x844",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Tela principal no celular"
+    }
   ]
 }
