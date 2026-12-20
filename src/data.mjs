@@ -1,14 +1,14 @@
-// data.mjs — dados oficiais do Crédito do Trabalhador (consignado CLT)
+// data.mjs, dados oficiais do Crédito do Trabalhador (consignado CLT)
 // com fonte e data em cada número. Fonte única: o painel, os testes e o
 // exportador leem daqui; data/ é gerado a partir deste arquivo.
 //
 // Origem: balanço do Ministério do Trabalho e Emprego (MTE) de
 // 01/12/2026, registrado na análise de mercado de 15/12/2026. Nenhum
 // número sem fonte; recorte regional NÃO é exibido porque o balanço
-// citado não traz quebra por região — omitir é mais honesto que estimar.
+// citado não traz quebra por região, omitir é mais honesto que estimar.
 
 export const FONTE_MTE = Object.freeze({
-  nome: "Ministério do Trabalho e Emprego (MTE) — balanço do Crédito do Trabalhador",
+  nome: "Ministério do Trabalho e Emprego (MTE), balanço do Crédito do Trabalhador",
   data: "01/12/2026",
   periodo: "março/2025 a novembro/2026",
   // Fonte primária oficial (gov.br/MTE), conferida em 17/12/2026.
@@ -16,7 +16,7 @@ export const FONTE_MTE = Object.freeze({
   url: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/dezembro/credito-do-trabalhador-chega-a-r-200-bilhoes-em-emprestimos-desde-o-lancamento",
 });
 
-// Frescor (A85): taxas médias são mensais — validade curta (45 dias da
+// Frescor (A85): taxas médias são mensais, validade curta (45 dias da
 // coleta) obriga buscar o próximo balanço do MTE em vez de exibir número
 // de 01/12/2026 como se fosse de hoje por meses (auditoria 17/12, 2.4).
 export const FRESCOR = Object.freeze({
@@ -64,13 +64,13 @@ export const KPIS = Object.freeze([
     id: "inadimplencia",
     rotulo: "Inadimplência do consignado privado",
     valor: "10,80%",
-    detalhe: "Parcela em atraso em outubro/2026 — parte relevante entre quem continua empregado, sinal de falha de desconto/repasse na folha.",
-    fonte: "Consignado privado — registro secundário de 15/12/2026, sem divulgação primária localizada nesta curadoria (rótulo rebaixado, não é número oficial do MTE)",
+    detalhe: "Parcela em atraso em outubro/2026, parte relevante entre quem continua empregado, sinal de falha de desconto/repasse na folha.",
+    fonte: "Consignado privado, registro secundário de 15/12/2026, sem divulgação primária localizada nesta curadoria (rótulo rebaixado, não é número oficial do MTE)",
     dataFonte: "outubro/2026",
   },
 ]);
 
-// Taxas médias por tipo de operação (% ao mês) — o termômetro do painel.
+// Taxas médias por tipo de operação (% ao mês), o termômetro do painel.
 export const TAXAS = Object.freeze([
   {
     id: "media",

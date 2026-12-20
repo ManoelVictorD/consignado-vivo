@@ -1,4 +1,4 @@
-// pipeline.mjs — ingestão defensiva de contratos do usuário (CSV local).
+// pipeline.mjs, ingestão defensiva de contratos do usuário (CSV local).
 //
 // Formato: apelido;saldo;meses;taxa_atual  (uma linha por contrato,
 // cabeçalho opcional). Nada sai da máquina: o arquivo é lido no navegador
@@ -85,7 +85,7 @@ export function parseCsvContratos(conteudo) {
 }
 
 // Análise completa do CSV na taxa nova escolhida: taxa inválida vira
-// erro tratado (nunca exceção quebrando a importação — auditoria
+// erro tratado (nunca exceção quebrando a importação, auditoria
 // 17/12, 2.1); linha inválida já vira rejeitada com motivo no parse.
 export function analisarContratosCsv(texto, taxaNova) {
   const { contratos, rejeitadas, erro } = parseCsvContratos(texto);

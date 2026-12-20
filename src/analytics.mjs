@@ -1,9 +1,9 @@
-// analytics.mjs — matemática financeira do consignado-vivo.
+// analytics.mjs, matemática financeira do consignado-vivo.
 //
 // Tabela Price (parcela fixa): PMT = P * i / (1 - (1 + i)^-n), com i a
 // taxa mensal em fração e n o número de meses. Taxa zero é o limite
 // P / n. Toda entrada é validada contra LIMITES; valor fora do limite
-// ou não finito lança RangeError — a interface mostra o erro em texto,
+// ou não finito lança RangeError, a interface mostra o erro em texto,
 // nunca um número silenciosamente errado.
 import { LIMITES } from "./data.mjs";
 
@@ -53,7 +53,7 @@ export function taxaAnualEfetiva(taxaMes) {
 
 // Simulação de portabilidade mantendo saldo e prazo: compara ficar na
 // taxa atual × trocar para a taxa nova. Economia negativa é reportada
-// como está (trocar sairia mais caro) — nunca escondida.
+// como está (trocar sairia mais caro), nunca escondida.
 export function simularPortabilidade(entrada) {
   const erros = validarSimulacao(entrada);
   exigir(erros.length === 0, erros.join(" "));
@@ -139,7 +139,7 @@ export function validarTaxas(taxas) {
 // Exportações da simulação (texto e CSV com ; e vírgula decimal pt-BR).
 export function gerarResumoTexto(sim, aviso) {
   const linhas = [
-    "CONSIGNADO VIVO — simulação de portabilidade (tabela Price)",
+    "CONSIGNADO VIVO: simulação de portabilidade (tabela Price)",
     `Saldo devedor: ${formatarBRL(sim.saldo)} em ${sim.meses} meses`,
     `Taxa atual ${formatarPct(sim.taxaAtual)} a.m.: parcela ${formatarBRL(sim.parcelaAtual)}, juros ${formatarBRL(sim.jurosAtual)}`,
     `Taxa nova ${formatarPct(sim.taxaNova)} a.m.: parcela ${formatarBRL(sim.parcelaNova)}, juros ${formatarBRL(sim.jurosNovo)}`,

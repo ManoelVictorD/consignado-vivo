@@ -1,4 +1,4 @@
-// app.mjs — interface. Sem HTML injetado: textContent + createElement.
+// app.mjs, interface. Sem HTML injetado: textContent + createElement.
 import {
   cenarios, formatarBRL, formatarPct, fracaoTermometro, gerarCsvSimulacao,
   gerarResumoTexto, simularPortabilidade, taxaAnualEfetiva, validarSimulacao,

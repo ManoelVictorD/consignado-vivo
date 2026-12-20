@@ -1,4 +1,4 @@
-// estados.mjs — estados de interface (A95): carregando com skeleton
+// estados.mjs, estados de interface (A95): carregando com skeleton
 // (aria-busy, altura reservada, sem salto de layout), vazio com
 // próxima ação e erro com recuperação. Só createElement/textContent.
 
