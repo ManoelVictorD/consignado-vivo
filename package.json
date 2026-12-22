@@ -25,6 +25,7 @@
     "test:mutation": "stryker run",
     "visual-check": "node scripts/visual-check.mjs",
     "lint": "node scripts/lint-real.mjs",
+    "design-lint": "node scripts/design-lint.mjs",
     "typecheck": "tsc --noEmit",
     "teclado-check": "node scripts/teclado-check.mjs",
     "format-check": "node scripts/format-check.mjs"
