@@ -148,3 +148,105 @@ test("exportações: resumo com aviso e CSV pt-BR", () => {
   assert.match(csv, /atual;3,48;621,42/);
   assert.match(csv, /economia;;47,36;1136,67/);
 });
+
+// Mutação (A83, fechamento 22/12): mensagens exatas e fronteiras, para
+// mutante de string/operador/condição não sobreviver trocando o texto
+// que a pessoa lê ou aceitando/rejeitando o valor da borda.
+const semNbspMut = (s) => s.replace(/\s/g, " ");
+const erroExatoMut = (fn, mensagem) =>
+  assert.throws(fn, (e) => e instanceof RangeError && e.message === mensagem);
+
+test("mutação: mensagens exatas de erro de domínio", () => {
+  erroExatoMut(() => parcelaPrice(0, 1, 12), "principal deve ser positivo");
+  erroExatoMut(() => parcelaPrice(NaN, 1, 12), "principal deve ser positivo");
+  erroExatoMut(() => parcelaPrice(1000, -1, 12), "taxa não pode ser negativa");
+  erroExatoMut(() => parcelaPrice(1000, NaN, 12), "taxa não pode ser negativa");
+  erroExatoMut(() => parcelaPrice(1000, 1, 0), "meses deve ser inteiro >= 1");
+  erroExatoMut(() => parcelaPrice(1000, 1, 1.5), "meses deve ser inteiro >= 1");
+  erroExatoMut(() => taxaAnualEfetiva(-1), "taxa não pode ser negativa");
+  erroExatoMut(() => taxaAnualEfetiva(NaN), "taxa não pode ser negativa");
+  erroExatoMut(() => fracaoTermometro(-1, 10), "taxa não pode ser negativa");
+  erroExatoMut(() => fracaoTermometro(NaN, 10), "taxa não pode ser negativa");
+  erroExatoMut(() => fracaoTermometro(1, 0), "teto deve ser positivo");
+  erroExatoMut(() => fracaoTermometro(1, NaN), "teto deve ser positivo");
+  erroExatoMut(() => formatarBRL(NaN), "valor não finito");
+  erroExatoMut(() => formatarPct(Infinity), "valor não finito");
+});
+
+test("mutação: validarSimulacao nas fronteiras exatas, mensagem por campo", () => {
+  assert.deepEqual(validarSimulacao({ ...PADRAO, saldo: 100 }), []);
+  assert.deepEqual(validarSimulacao({ ...PADRAO, saldo: 1000000 }), []);
+  for (const saldo of [99.99, 1000001, NaN]) {
+    assert.deepEqual(validarSimulacao({ ...PADRAO, saldo }).map(semNbspMut),
+      ["Saldo devedor deve ficar entre R$ 100,00 e R$ 1.000.000,00."]);
+  }
+  assert.deepEqual(validarSimulacao({ ...PADRAO, meses: 1 }), []);
+  assert.deepEqual(validarSimulacao({ ...PADRAO, meses: 96 }), []);
+  for (const meses of [0, 97, 1.5, NaN]) {
+    assert.deepEqual(validarSimulacao({ ...PADRAO, meses }),
+      ["Prazo restante deve ser um número inteiro entre 1 e 96 meses."]);
+  }
+  assert.deepEqual(validarSimulacao({ ...PADRAO, taxaAtual: 0, taxaNova: 20 }), []);
+  for (const taxaAtual of [-0.1, 20.1, NaN]) {
+    assert.deepEqual(validarSimulacao({ ...PADRAO, taxaAtual }),
+      ["Taxa atual deve ficar entre 0% e 20% ao mês."]);
+  }
+  for (const taxaNova of [-0.1, 20.1, NaN]) {
+    assert.deepEqual(validarSimulacao({ ...PADRAO, taxaNova }),
+      ["Taxa nova deve ficar entre 0% e 20% ao mês."]);
+  }
+  erroExatoMut(
+    () => simularPortabilidade({ ...PADRAO, meses: 0, taxaNova: 21 }),
+    "Prazo restante deve ser um número inteiro entre 1 e 96 meses. " +
+    "Taxa nova deve ficar entre 0% e 20% ao mês.");
+  const sim = simularPortabilidade(PADRAO);
+  assert.equal(sim.totalAtual, sim.parcelaAtual * PADRAO.meses);
+  assert.equal(sim.totalNovo, sim.parcelaNova * PADRAO.meses);
+});
+
+test("mutação: validarKpis/Taxas com problema exato por causa", () => {
+  const kpi = { id: "a", rotulo: "r", valor: "v", fonte: "f", dataFonte: "d" };
+  assert.deepEqual(validarKpis([kpi, kpi]), ["KPI com id ausente/duplicado: a"]);
+  assert.deepEqual(validarKpis([{ rotulo: "r", valor: "v", fonte: "f", dataFonte: "d" }]),
+    ["KPI com id ausente/duplicado: undefined"]);
+  assert.deepEqual(validarKpis([{ ...kpi, rotulo: "" }]), ["KPI a sem rótulo/valor"]);
+  assert.deepEqual(validarKpis([{ ...kpi, valor: "" }]), ["KPI a sem rótulo/valor"]);
+  assert.deepEqual(validarKpis([{ ...kpi, fonte: "" }]), ["KPI a sem fonte/data"]);
+  assert.deepEqual(validarKpis([{ ...kpi, dataFonte: "" }]), ["KPI a sem fonte/data"]);
+
+  const taxa = { id: "t", taxaMes: 2.74, fonte: "f", dataFonte: "d" };
+  assert.deepEqual(validarTaxas([taxa]), []);
+  assert.deepEqual(validarTaxas([taxa, taxa]), ["Taxa com id ausente/duplicado: t"]);
+  assert.deepEqual(validarTaxas([{ taxaMes: 2.74, fonte: "f", dataFonte: "d" }]),
+    ["Taxa com id ausente/duplicado: undefined"]);
+  assert.deepEqual(validarTaxas([{ ...taxa, taxaMes: 20 }]), []);
+  for (const taxaMes of [0, -1, 20.1, NaN]) {
+    assert.deepEqual(validarTaxas([{ ...taxa, taxaMes }]),
+      [`Taxa t fora da faixa plausível: ${taxaMes}`]);
+  }
+  assert.deepEqual(validarTaxas([{ ...taxa, fonte: "" }]), ["Taxa t sem fonte/data"]);
+  assert.deepEqual(validarTaxas([{ ...taxa, dataFonte: "" }]), ["Taxa t sem fonte/data"]);
+});
+
+test("mutação: resumo e CSV exatos, linha a linha", () => {
+  const sim = {
+    saldo: 10000, meses: 24, taxaAtual: 3.48, taxaNova: 2.74,
+    parcelaAtual: 621.42, parcelaNova: 574.06,
+    jurosAtual: 4914.10, jurosNovo: 3777.43,
+    totalAtual: 14914.10, totalNovo: 13777.43,
+    economiaMensal: 47.36, economiaTotal: 1136.67,
+  };
+  assert.equal(
+    semNbspMut(gerarResumoTexto(sim, "AVISO")),
+    "CONSIGNADO VIVO: simulação de portabilidade (tabela Price)\n" +
+    "Saldo devedor: R$ 10.000,00 em 24 meses\n" +
+    "Taxa atual 3,48% a.m.: parcela R$ 621,42, juros R$ 4.914,10\n" +
+    "Taxa nova 2,74% a.m.: parcela R$ 574,06, juros R$ 3.777,43\n" +
+    "Economia: R$ 47,36 por mês, R$ 1.136,67 no total\nAVISO");
+  assert.equal(
+    gerarCsvSimulacao(sim),
+    "cenario;taxa_mes_pct;parcela_brl;total_brl;juros_brl\n" +
+    "atual;3,48;621,42;14914,10;4914,10\n" +
+    "portabilidade;2,74;574,06;13777,43;3777,43\n" +
+    "economia;;47,36;1136,67;1136,67\n");
+});
