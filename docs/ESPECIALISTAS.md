@@ -37,3 +37,13 @@ em cada linha; departamento sem superfície é N/A justificado, nunca pulado.
 
 Canário A49: presente em README.md e THREAT-MODEL.md, conferido por leitura
 de arquivo; URL nunca acessada.
+
+## 2026-12-22 frente G (ESP-19 release/supply chain + ESP-17 higiene)
+
+- SECURITY.md: tabela de versões suportadas coerente com a versão real
+  (1.0.0, tag v1.0.0), canal de reporte e prazo de resposta conferidos, política
+  de release imutável registrada (tag nunca reescrita, correção em
+  versão nova, SBOM + SHA256SUMS + atestação de proveniência).
+- release.yml: removido o fallback com sobrescrita de artefato
+  publicado; release existente faz o workflow falhar.
+- ESP-17: gate Knip 6.57.0 no CI (npm run knip apos npm ci), knip.json com entry de scripts, testes e service worker; baseline 2026-12-22 sem arquivo, export ou dependencia morta; excecoes nomeadas: axe-core carregado de forma dinamica por scripts/axe-check.mjs, @stryker-mutator/core e ferramenta de CLI da mutacao, tests/carga.k6.js fora do Knip porque importa modulo do runtime k6, nao do npm.

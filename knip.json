@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/*.mjs",
+    "tests/**/*.js",
+    "sw.js",
+    "sw-register.js"
+  ],
+  "project": [
+    "src/**/*.mjs",
+    "scripts/**/*.mjs"
+  ],
+  "ignore": [
+    "tests/carga.k6.js"
+  ],
+  "ignoreDependencies": [
+    "axe-core",
+    "@stryker-mutator/core"
+  ]
+}
