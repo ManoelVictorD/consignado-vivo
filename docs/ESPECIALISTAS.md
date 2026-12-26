@@ -47,3 +47,23 @@ de arquivo; URL nunca acessada.
 - release.yml: removido o fallback com sobrescrita de artefato
   publicado; release existente faz o workflow falhar.
 - ESP-17: gate Knip 6.57.0 no CI (npm run knip apos npm ci), knip.json com entry de scripts, testes e service worker; baseline 2026-12-22 sem arquivo, export ou dependencia morta; excecoes nomeadas: axe-core carregado de forma dinamica por scripts/axe-check.mjs, @stryker-mutator/core e ferramenta de CLI da mutacao, tests/carga.k6.js fora do Knip porque importa modulo do runtime k6, nao do npm.
+
+## Passada ESP-08 a ESP-14 de 2026-12-26 (baseline A179)
+
+Revisão por tipo de mudança (ESP-12, SSDF PW.7): fórmula da parcela,
+ingestão de taxa ou CSV de contratos pede leitura humana com conta
+conferida à mão e teste em node:test; interface pede design-lint e
+conferência visual; dependência pede auditoria. Automatizado no CI:
+lint próprio, knip, typecheck, cobertura com piso de linhas e
+funções, Semgrep, CodeQL, gitleaks, Trivy, scorecard, ZAP e frescor
+dos dados. Triagem desta passada: orçamento sem consequência,
+corrigido; registro do art. 37 genérico demais para simulação e CSV
+locais, complementado; faltava teste de transição da decisão de
+portabilidade, criado e rodado com node --test.
+
+Vereditos: ESP-08 N/A, painel web estático, sem desktop Electron.
+ESP-09 N/A, sem firmware nem dispositivo. ESP-10 PASSA, consequência
+em docs/SLO.md. ESP-11 N/A, página estática no Pages, sem servidor
+próprio para refletir origem. ESP-12 PASSA, decisão acima. ESP-13
+PASSA, registro complementado no PRIVACY.md. ESP-14 PASSA, teste de
+transição vale, empate e não vale.
