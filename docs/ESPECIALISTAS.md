@@ -63,7 +63,9 @@ portabilidade, criado e rodado com node --test.
 
 Vereditos: ESP-08 N/A, painel web estático, sem desktop Electron.
 ESP-09 N/A, sem firmware nem dispositivo. ESP-10 PASSA, consequência
-em docs/SLO.md. ESP-11 N/A, página estática no Pages, sem servidor
-próprio para refletir origem. ESP-12 PASSA, decisão acima. ESP-13
+em docs/SLO.md. ESP-11 PASSA, scripts/serve.mjs sobe o painel em 127.0.0.1 e
+tests/cors-esp11.test.js prova que origem estranha, nula e parecida
+recebem 403 sem Access-Control-Allow-Origin e sem
+Access-Control-Allow-Credentials, inclusive no preflight. ESP-12 PASSA, decisão acima. ESP-13
 PASSA, registro complementado no PRIVACY.md. ESP-14 PASSA, teste de
 transição vale, empate e não vale.
