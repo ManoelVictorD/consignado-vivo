@@ -19,11 +19,7 @@ body {
   margin: 0; background: var(--areia); color: var(--tinta);
   font-family: var(--fonte); line-height: 1.55; font-size: 17px;
 }
-.pular {
-  position: absolute; left: -9999px; top: 0; background: var(--petroleo);
-  color: #fff; padding: .6rem 1rem; z-index: 10;
-}
-.pular:focus { left: 0; }
+.skip-link { min-height: 44px; display: inline-flex; align-items: center; }
 :focus-visible { outline: 3px solid var(--coral-escuro); outline-offset: 2px; }
 
 /* Hero imersivo */
